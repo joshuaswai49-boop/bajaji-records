@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bajaji Records — Daftari ya Biashara</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --bg:#F5F0E8;
+  --surface:#FFFFFF;
+  --card:#FFFDF9;
+  --gold:#D4820A;
+  --gold-light:#F5A623;
+  --gold-pale:#FFF3DC;
+  --green:#1A7A4A;
+  --green-light:#E8F7EE;
+  --red:#C0392B;
+  --red-light:#FDECEA;
+  --blue:#1A5276;
+  --blue-light:#EBF5FB;
+  --orange:#E67E22;
+  --orange-light:#FEF5EC;
+  --text:#1A1208;
+  --text2:#6B5C3E;
+  --border:#E8DCC8;
+  --shadow: 0 2px 12px rgba(100,60,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(100,60,0,0.12);
+}
+
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding-bottom:100px;
+}
+
+/* ── TOP HEADER ── */
+.app-header{
+  background:var(--gold);
+  background:linear-gradient(135deg,#B36A08,#D4820A,#F5A623);
+  color:white;
+  padding:16px 16px 20px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 20px rgba(180,100,0,0.3);
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.app-title{font-size:1.4rem;font-weight:800;letter-spacing:-0.02em;}
+.app-title span{opacity:0.75;font-weight:400;font-size:0.85rem;}
+.header-date{font-size:0.75rem;opacity:0.85;font-weight:500;}
+.bajaji-icon{font-size:1.8rem;}
+
+/* ── NAV TABS ── */
+.nav-tabs{
+  display:flex;gap:4px;
+  background:#1A1208;
+  padding:6px;
+  position:sticky;top:72px;z-index:99;
+}
+.nav-tab{
+  flex:1;padding:8px 4px;border:none;border-radius:8px;
+  background:transparent;color:rgba(255,255,255,0.5);
+  font-family:'Outfit',sans-serif;font-size:0.7rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.nav-tab.active{background:var(--gold);color:white;}
+.nav-icon{font-size:1.1rem;}
+
+/* ── SCREENS ── */
+.screen{display:none;padding:14px;animation:fadeIn 0.25s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);
+  border-radius:16px;padding:14px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  margin-bottom:12px;
+}
+.card-title{
+  font-size:0.7rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.08em;color:var(--text2);margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ── SUMMARY CARDS ── */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.sum-card{
+  border-radius:14px;padding:12px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.sum-card.income{background:var(--green-light);border:1px solid #B7DFC8;}
+.sum-card.expense{background:var(--red-light);border:1px solid #F0C0BB;}
+.sum-card.profit{background:var(--gold-pale);border:1px solid #F0D8A0;}
+.sum-card.fuel{background:var(--orange-light);border:1px solid #F0D0A8;}
+.sum-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;opacity:0.7;}
+.sum-icon{font-size:1.3rem;margin-bottom:2px;}
+.sum-val{font-size:1.3rem;font-weight:800;line-height:1.1;}
+.sum-card.income .sum-val{color:var(--green);}
+.sum-card.expense .sum-val{color:var(--red);}
+.sum-card.profit .sum-val{color:var(--gold);}
+.sum-card.fuel .sum-val{color:var(--orange);}
+.sum-period{font-size:0.6rem;opacity:0.6;font-weight:500;}
+
+/* ── PERIOD TOGGLE ── */
+.period-toggle{display:flex;gap:4px;margin-bottom:12px;}
+.period-btn{
+  padding:6px 12px;border-radius:100px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text2);
+  font-family:'Outfit',sans-serif;font-size:0.72rem;font-weight:600;cursor:pointer;
+  transition:all 0.2s;
+}
+.period-btn.active{background:var(--gold);color:white;border-color:var(--gold);}
+
+/* ── CHART ── */
+.chart-area{height:140px;display:flex;align-items:flex-end;gap:4px;padding:8px 0 0;}
+.chart-bar-group{flex:1;display:flex;gap:2px;align-items:flex-end;flex-direction:column;}
+.bar-wrap{width:100%;display:flex;gap:2px;align-items:flex-end;}
+.bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;transition:height 0.5s ease;}
+.bar.income-bar{background:var(--green);}
+.bar.expense-bar{background:var(--red);opacity:0.75;}
+.chart-label{font-size:0.58rem;color:var(--text2);text-align:center;margin-top:4px;font-weight:600;}
+.chart-legend{display:flex;gap:12px;margin-top:8px;}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:0.65rem;color:var(--text2);}
+.legend-dot{width:8px;height:8px;border-radius:2px;}
+
+/* ── QUICK ADD ── */
+.quick-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.quick-btn{
+  padding:12px 8px;border-radius:14px;border:none;
+  font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.quick-btn:active{transform:scale(0.97);}
+.btn-income{background:var(--green);color:white;box-shadow:0 4px 14px rgba(26,122,74,0.3);}
+.btn-expense{background:var(--red);color:white;box-shadow:0 4px 14px rgba(192,57,43,0.3);}
+.btn-fuel{background:var(--orange);color:white;box-shadow:0 4px 14px rgba(230,126,34,0.3);}
+.btn-service{background:var(--blue);color:white;box-shadow:0 4px 14px rgba(26,82,118,0.3);}
+
+/* ── FORM MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.55);
+  z-index:200;display:none;align-items:flex-end;
+  backdrop-filter:blur(2px);
+}
+.modal-overlay.open{display:flex;}
+.modal-sheet{
+  width:100%;background:var(--surface);
+  border-radius:24px 24px 0 0;
+  padding:16px 16px 30px;
+  animation:slideUp 0.3s cubic-bezier(.25,.8,.25,1);
+  max-height:90vh;overflow-y:auto;
+}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px;}
+.modal-title{font-size:1.1rem;font-weight:800;margin-bottom:14px;color:var(--text);}
+
+/* ── FORM ELEMENTS ── */
+.form-group{margin-bottom:12px;}
+label{display:block;font-size:0.72rem;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.06em;}
+input,select,textarea{
+  width:100%;padding:11px 12px;border-radius:10px;
+  border:1.5px solid var(--border);
+  font-family:'Outfit',sans-serif;font-size:0.9rem;
+  background:var(--bg);color:var(--text);
+  outline:none;transition:border-color 0.2s;
+}
+input:focus,select:focus{border-color:var(--gold);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+.submit-btn{
+  width:100%;padding:13px;border-radius:12px;border:none;
+  font-family:'Outfit',sans-serif;font-size:1rem;font-weight:800;
+  cursor:pointer;color:white;margin-top:6px;
+  transition:transform 0.15s;
+}
+.submit-btn:active{transform:scale(0.98);}
+.submit-btn.green{background:var(--green);}
+.submit-btn.red{background:var(--red);}
+.submit-btn.orange{background:var(--orange);}
+.submit-btn.blue{background:var(--blue);}
+.cancel-btn{
+  width:100%;padding:11px;border-radius:12px;border:1.5px solid var(--border);
+  background:transparent;color:var(--text2);
+  font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;
+  cursor:pointer;margin-top:6px;
+}
+
+/* ── RECORDS LIST ── */
+.record-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.record-item:last-child{border-bottom:none;}
+.record-icon-wrap{
+  width:40px;height:40px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;
+}
+.record-info{flex:1;min-width:0;}
+.record-cat{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;}
+.record-desc{font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.record-date{font-size:0.65rem;color:var(--text2);}
+.record-amount{font-size:1rem;font-weight:800;white-space:nowrap;}
+.amount-income{color:var(--green);}
+.amount-expense{color:var(--red);}
+
+/* ── FILTER BAR ── */
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;}
+.filter-row::-webkit-scrollbar{display:none;}
+.filter-chip{
+  padding:5px 12px;border-radius:100px;border:1.5px solid var(--border);
+  background:var(--surface);color:var(--text2);
+  font-family:'Outfit',sans-serif;font-size:0.7rem;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:all 0.2s;flex-shrink:0;
+}
+.filter-chip.active{background:var(--gold);color:white;border-color:var(--gold);}
+
+/* ── STATS SCREEN ── */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.stat-row:last-child{border-bottom:none;}
+.stat-left{font-size:0.85rem;font-weight:500;color:var(--text2);}
+.stat-right{font-size:0.9rem;font-weight:700;}
+.profit-bar-wrap{margin-top:8px;}
+.profit-bar-bg{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.profit-bar-fill{height:100%;border-radius:4px;transition:width 0.8s ease;}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2);}
+.empty-icon{font-size:3rem;margin-bottom:12px;}
+.empty-text{font-size:0.9rem;font-weight:500;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1A1208;color:white;
+  padding:10px 20px;border-radius:100px;
+  font-size:0.82rem;font-weight:600;
+  opacity:0;transition:all 0.3s;z-index:500;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* TOP STATS ROW */
+.top-stat{
+  background:linear-gradient(135deg,#B36A08,#D4820A);
+  color:white;border-radius:16px;padding:14px;
+  margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.top-stat-main .label{font-size:0.7rem;opacity:0.8;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;}
+.top-stat-main .value{font-size:2rem;font-weight:800;line-height:1.1;}
+.top-stat-main .period{font-size:0.7rem;opacity:0.7;margin-top:2px;}
+.profit-badge{
+  background:rgba(255,255,255,0.15);border-radius:10px;padding:8px 12px;text-align:center;
+}
+.profit-badge .pb-label{font-size:0.6rem;opacity:0.8;font-weight:600;}
+.profit-badge .pb-val{font-size:1.1rem;font-weight:800;}
+
+/* SECTION DIVIDER */
+.section-divider{
+  font-size:0.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.1em;color:var(--text2);
+  margin:14px 0 8px;display:flex;align-items:center;gap:8px;
+}
+.section-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* FUEL GAUGE */
+.fuel-card{
+  background:linear-gradient(135deg,#7D4E00,#E67E22);
+  color:white;border-radius:14px;padding:12px;
+  display:flex;align-items:center;gap:12px;
+}
+.fuel-emoji{font-size:2rem;}
+.fuel-info .fuel-label{font-size:0.65rem;opacity:0.8;font-weight:600;text-transform:uppercase;}
+.fuel-info .fuel-val{font-size:1.2rem;font-weight:800;}
+.fuel-info .fuel-avg{font-size:0.68rem;opacity:0.75;margin-top:2px;}
+
+/* Delete btn */
+.del-btn{
+  width:28px;height:28px;border-radius:8px;border:none;
+  background:var(--red-light);color:var(--red);
+  font-size:0.75rem;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">🛺 Bajaji Records</div>
+      <div style="font-size:0.72rem;opacity:0.85;margin-top:1px;">Daftari ya Biashara Yangu</div>
+    </div>
+    <span class="bajaji-icon">📒</span>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showScreen('dashboard',this)">
+    <span class="nav-icon">🏠</span>Nyumbani
+  </button>
+  <button class="nav-tab" onclick="showScreen('add',this)">
+    <span class="nav-icon">➕</span>Ongeza
+  </button>
+  <button class="nav-tab" onclick="showScreen('records',this)">
+    <span class="nav-icon">📋</span>Rekodi
+  </button>
+  <button class="nav-tab" onclick="showScreen('stats',this)">
+    <span class="nav-icon">📊</span>Ripoti
+  </button>
+</div>
+
+<!-- ═══ DASHBOARD SCREEN ═══ -->
+<div class="screen active" id="screen-dashboard">
+
+  <!-- Period Toggle -->
+  <div style="padding-top:14px;">
+  <div class="period-toggle">
+    <button class="period-btn active" onclick="setPeriod('leo',this)">Leo</button>
+    <button class="period-btn" onclick="setPeriod('wiki',this)">Wiki</button>
+    <button class="period-btn" onclick="setPeriod('mwezi',this)">Mwezi</button>
+    <button class="period-btn" onclick="setPeriod('yote',this)">Yote</button>
+  </div>
+
+  <!-- Top profit card -->
+  <div class="top-stat">
+    <div class="top-stat-main">
+      <div class="label">Mapato Jumla</div>
+      <div class="value" id="dashIncome">TZS 0</div>
+      <div class="period" id="dashPeriodLabel">Leo</div>
+    </div>
+    <div class="profit-badge">
+      <div class="pb-label">Faida</div>
+      <div class="pb-val" id="dashProfit">TZS 0</div>
+    </div>
+  </div>
+
+  <!-- Summary grid -->
+  <div class="summary-grid">
+    <div class="sum-card income">
+      <span class="sum-icon">💰</span>
+      <div class="sum-label">Mapato</div>
+      <div class="sum-val" id="sumIncome">0</div>
+      <div class="sum-period">TZS</div>
+    </div>
+    <div class="sum-card expense">
+      <span class="sum-icon">💸</span>
+      <div class="sum-label">Matumizi</div>
+      <div class="sum-val" id="sumExpense">0</div>
+      <div class="sum-period">TZS</div>
+    </div>
+    <div class="sum-card fuel">
+      <span class="sum-icon">⛽</span>
+      <div class="sum-label">Fuel</div>
+      <div class="sum-val" id="sumFuel">0</div>
+      <div class="sum-period">TZS</div>
+    </div>
+    <div class="sum-card profit">
+      <span class="sum-icon">📈</span>
+      <div class="sum-label">Faida Halisi</div>
+      <div class="sum-val" id="sumProfit">0</div>
+      <div class="sum-period">TZS</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <div class="card-title">📊 Mwezi Huu — Wiki kwa Wiki</div>
+    <div class="chart-area" id="chartArea"></div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Mapato</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Matumizi</div>
+    </div>
+  </div>
+
+  <!-- Recent records -->
+  <div class="section-divider">Rekodi za Hivi Karibuni</div>
+  <div class="card">
+    <div id="recentList"></div>
+  </div>
+  </div>
+</div>
+
+<!-- ═══ ADD SCREEN ═══ -->
+<div class="screen" id="screen-add">
+  <div style="padding-top:14px;">
+  <div class="card-title" style="margin-bottom:12px;">Chagua Aina ya Rekodi</div>
+
+  <div class="quick-btns">
+    <button class="quick-btn btn-income" onclick="openModal('mapato')">
+      💰 Mapato
+    </button>
+    <button class="quick-btn btn-fuel" onclick="openModal('fuel')">
+      ⛽ Fuel
+    </button>
+    <button class="quick-btn btn-service" onclick="openModal('service')">
+      🔧 Service / Gereji
+    </button>
+    <button class="quick-btn btn-expense" onclick="openModal('matumizi')">
+      💸 Matumizi Mengine
+    </button>
+  </div>
+
+  <!-- Info cards -->
+  <div class="section-divider">Maelezo ya Kila Aina</div>
+
+  <div class="card" style="margin-bottom:8px;">
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <span style="font-size:1.5rem;">💰</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;">Mapato</div>
+        <div style="font-size:0.78rem;color:var(--text2);margin-top:2px;">Pesa uliyopata leo kwa safari zako za Bajaji. Weka kila siku.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:8px;">
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <span style="font-size:1.5rem;">⛽</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;">Fuel</div>
+        <div style="font-size:0.78rem;color:var(--text2);margin-top:2px;">Gharama za mafuta. Weka lita ulizoweka na bei yake.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:8px;">
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <span style="font-size:1.5rem;">🔧</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;">Service / Gereji</div>
+        <div style="font-size:0.78rem;color:var(--text2);margin-top:2px;">Matengenezo, spare parts, gereji. Andika kila matengenezo.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <span style="font-size:1.5rem;">💸</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;">Matumizi Mengine</div>
+        <div style="font-size:0.78rem;color:var(--text2);margin-top:2px;">Ada ya leseni, bima, usafi, chakula, na mengineyo.</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ═══ RECORDS SCREEN ═══ -->
+<div class="screen" id="screen-records">
+  <div style="padding-top:14px;">
+  <div class="filter-row" id="filterRow">
+    <button class="filter-chip active" onclick="filterRecords('yote',this)">Zote</button>
+    <button class="filter-chip" onclick="filterRecords('mapato',this)">💰 Mapato</button>
+    <button class="filter-chip" onclick="filterRecords('fuel',this)">⛽ Fuel</button>
+    <button class="filter-chip" onclick="filterRecords('service',this)">🔧 Service</button>
+    <button class="filter-chip" onclick="filterRecords('matumizi',this)">💸 Matumizi</button>
+  </div>
+  <div class="card">
+    <div id="recordsList"></div>
+  </div>
+  </div>
+</div>
+
+<!-- ═══ STATS SCREEN ═══ -->
+<div class="screen" id="screen-stats">
+  <div style="padding-top:14px;">
+  <div class="card">
+    <div class="card-title">📊 Muhtasari wa Biashara</div>
+    <div id="statsContent"></div>
+  </div>
+
+  <div class="section-divider">Aina za Matumizi</div>
+  <div class="card" id="expenseBreakdown"></div>
+
+  <div class="section-divider">Rekodi za Juu</div>
+  <div class="card">
+    <div id="topRecords"></div>
+  </div>
+
+  <div style="margin-top:14px;text-align:center;">
+    <button onclick="clearAllData()" style="padding:10px 20px;border-radius:10px;border:1.5px solid var(--red);background:var(--red-light);color:var(--red);font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;">
+      🗑️ Futa Rekodi Zote
+    </button>
+  </div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Mapato Modal -->
+<div class="modal-overlay" id="modal-mapato">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💰 Ingiza Mapato</div>
+    <div class="form-group">
+      <label>Tarehe</label>
+      <input type="date" id="m-date">
+    </div>
+    <div class="form-group">
+      <label>Kiasi (TZS)</label>
+      <input type="number" id="m-amount" placeholder="mfano: 25000">
+    </div>
+    <div class="form-group">
+      <label>Maelezo (si lazima)</label>
+      <input type="text" id="m-desc" placeholder="mfano: Safari 12, asubuhi-jioni">
+    </div>
+    <div class="form-group">
+      <label>Njia ya Malipo</label>
+      <select id="m-pay">
+        <option value="Taslimu">Taslimu (Cash)</option>
+        <option value="M-Pesa">M-Pesa</option>
+        <option value="Airtel Money">Airtel Money</option>
+        <option value="Tigo Pesa">Tigo Pesa</option>
+      </select>
+    </div>
+    <button class="submit-btn green" onclick="saveRecord('mapato')">💾 Hifadhi Mapato</button>
+    <button class="cancel-btn" onclick="closeModal('mapato')">Ghairi</button>
+  </div>
+</div>
+
+<!-- Fuel Modal -->
+<div class="modal-overlay" id="modal-fuel">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⛽ Ingiza Gharama za Fuel</div>
+    <div class="form-group">
+      <label>Tarehe</label>
+      <input type="date" id="f-date">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Lita</label>
+        <input type="number" id="f-liters" placeholder="mfano: 5" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>Bei kwa Lita (TZS)</label>
+        <input type="number" id="f-price" placeholder="mfano: 3200">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Jumla (TZS)</label>
+      <input type="number" id="f-amount" placeholder="Itajaza yenyewe...">
+    </div>
+    <div class="form-group">
+      <label>Kituo cha Mafuta</label>
+      <input type="text" id="f-station" placeholder="mfano: Total Kariakoo">
+    </div>
+    <button class="submit-btn orange" onclick="saveRecord('fuel')">💾 Hifadhi Fuel</button>
+    <button class="cancel-btn" onclick="closeModal('fuel')">Ghairi</button>
+  </div>
+</div>
+
+<!-- Service Modal -->
+<div class="modal-overlay" id="modal-service">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔧 Matengenezo / Gereji</div>
+    <div class="form-group">
+      <label>Tarehe</label>
+      <input type="date" id="s-date">
+    </div>
+    <div class="form-group">
+      <label>Aina ya Kazi</label>
+      <select id="s-type">
+        <option value="Oil Change">Mabadiliko ya Mafuta (Oil)</option>
+        <option value="Brake Service">Breki</option>
+        <option value="Tyre/Tube">Tairi / Tube</option>
+        <option value="Engine Repair">Injini</option>
+        <option value="Electrical">Umeme / Betri</option>
+        <option value="Body Repair">Mwili wa Bajaji</option>
+        <option value="Spare Parts">Vipande (Spare Parts)</option>
+        <option value="General Service">Service ya Jumla</option>
+        <option value="Nyingine">Nyingine</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Kiasi (TZS)</label>
+      <input type="number" id="s-amount" placeholder="mfano: 15000">
+    </div>
+    <div class="form-group">
+      <label>Jina la Fundi / Gereji</label>
+      <input type="text" id="s-garage" placeholder="mfano: Gereji ya Hassan, Mwanjelwa">
+    </div>
+    <div class="form-group">
+      <label>Maelezo Zaidi</label>
+      <input type="text" id="s-notes" placeholder="mfano: Ilibadilishwa filter + oil">
+    </div>
+    <button class="submit-btn blue" onclick="saveRecord('service')">💾 Hifadhi Rekodi</button>
+    <button class="cancel-btn" onclick="closeModal('service')">Ghairi</button>
+  </div>
+</div>
+
+<!-- Matumizi Modal -->
+<div class="modal-overlay" id="modal-matumizi">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💸 Matumizi Mengine</div>
+    <div class="form-group">
+      <label>Tarehe</label>
+      <input type="date" id="e-date">
+    </div>
+    <div class="form-group">
+      <label>Aina ya Matumizi</label>
+      <select id="e-type">
+        <option value="Leseni">Leseni / Vibali</option>
+        <option value="Bima">Bima</option>
+        <option value="Usafi">Usafi wa Bajaji</option>
+        <option value="Chakula">Chakula / Maji</option>
+        <option value="Simu">Airtime / Data</option>
+        <option value="Parking">Parking</option>
+        <option value="Faini">Faini</option>
+        <option value="Nyingine">Nyingine</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Kiasi (TZS)</label>
+      <input type="number" id="e-amount" placeholder="mfano: 5000">
+    </div>
+    <div class="form-group">
+      <label>Maelezo</label>
+      <input type="text" id="e-desc" placeholder="mfano: Leseni ya mwaka">
+    </div>
+    <button class="submit-btn red" onclick="saveRecord('matumizi')">💾 Hifadhi Rekodi</button>
+    <button class="cancel-btn" onclick="closeModal('matumizi')">Ghairi</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA LAYER ──
+function getData(){
+  try{ return JSON.parse(localStorage.getItem('bajaji_records')||'[]'); }
+  catch(e){ return []; }
+}
+function saveData(d){ localStorage.setItem('bajaji_records', JSON.stringify(d)); }
+
+// ── UTILS ──
+function fmt(n){ return 'TZS '+Number(n).toLocaleString('sw-TZ'); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function getDateN(daysAgo){
+  const d=new Date(); d.setDate(d.getDate()-daysAgo);
+  return d.toISOString().split('T')[0];
+}
+function swDate(str){
+  if(!str)return '';
+  const d=new Date(str+'T00:00:00');
+  const months=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ago','Sep','Okt','Nov','Des'];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ── HEADER DATE ──
+(function(){
+  const days=['Jumapili','Jumatatu','Jumanne','Jumatano','Alhamisi','Ijumaa','Jumamosi'];
+  const months=['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'];
+  const now=new Date();
+  document.getElementById('headerDate').textContent=
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+})();
+
+// ── NAV ──
+function showScreen(name,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='dashboard') renderDashboard();
+  if(name==='records') renderRecords('yote');
+  if(name==='stats') renderStats();
+}
+
+// ── PERIOD ──
+let currentPeriod='leo';
+function setPeriod(p,btn){
+  currentPeriod=p;
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDashboard();
+}
+
+function filterByPeriod(records){
+  const t=today();
+  if(currentPeriod==='leo') return records.filter(r=>r.date===t);
+  if(currentPeriod==='wiki'){
+    const w=getDateN(6);
+    return records.filter(r=>r.date>=w&&r.date<=t);
+  }
+  if(currentPeriod==='mwezi'){
+    const now=new Date();
+    const start=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+    return records.filter(r=>r.date>=start&&r.date<=t);
+  }
+  return records;
+}
+
+const periodLabels={leo:'Leo',wiki:'Wiki hii',mwezi:'Mwezi huu',yote:'Rekodi zote'};
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const all=getData();
+  const filtered=filterByPeriod(all);
+
+  const income=filtered.filter(r=>r.type==='mapato').reduce((s,r)=>s+Number(r.amount),0);
+  const fuel=filtered.filter(r=>r.type==='fuel').reduce((s,r)=>s+Number(r.amount),0);
+  const service=filtered.filter(r=>r.type==='service').reduce((s,r)=>s+Number(r.amount),0);
+  const matumizi=filtered.filter(r=>r.type==='matumizi').reduce((s,r)=>s+Number(r.amount),0);
+  const totalExp=fuel+service+matumizi;
+  const profit=income-totalExp;
+
+  document.getElementById('dashIncome').textContent=fmt(income);
+  document.getElementById('dashProfit').textContent=fmt(profit);
+  document.getElementById('dashPeriodLabel').textContent=periodLabels[currentPeriod];
+  document.getElementById('sumIncome').textContent=income.toLocaleString();
+  document.getElementById('sumExpense').textContent=totalExp.toLocaleString();
+  document.getElementById('sumFuel').textContent=fuel.toLocaleString();
+  document.getElementById('sumProfit').textContent=profit.toLocaleString();
+  document.getElementById('sumProfit').style.color=profit>=0?'var(--green)':'var(--red)';
+
+  renderChart();
+  renderRecent(all.slice().reverse().slice(0,5));
+}
+
+function renderChart(){
+  const all=getData();
+  const now=new Date();
+  const weeks=[];
+  for(let i=3;i>=0;i--){
+    const end=new Date(now); end.setDate(now.getDate()-i*7);
+    const start=new Date(end); start.setDate(end.getDate()-6);
+    const startStr=start.toISOString().split('T')[0];
+    const endStr=end.toISOString().split('T')[0];
+    const w=all.filter(r=>r.date>=startStr&&r.date<=endStr);
+    const inc=w.filter(r=>r.type==='mapato').reduce((s,r)=>s+Number(r.amount),0);
+    const exp=w.filter(r=>r.type!=='mapato').reduce((s,r)=>s+Number(r.amount),0);
+    weeks.push({inc,exp,label:`W${4-i}`});
+  }
+  const maxVal=Math.max(...weeks.map(w=>Math.max(w.inc,w.exp)),1);
+  const chart=document.getElementById('chartArea');
+  chart.innerHTML='';
+  weeks.forEach(w=>{
+    const col=document.createElement('div');
+    col.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;';
+    const barsH=120;
+    const iH=Math.max(4,Math.round((w.inc/maxVal)*barsH));
+    const eH=Math.max(4,Math.round((w.exp/maxVal)*barsH));
+    col.innerHTML=`
+      <div class="bar-wrap" style="height:${barsH}px;align-items:flex-end;">
+        <div class="bar income-bar" style="height:${iH}px;" title="${fmt(w.inc)}"></div>
+        <div class="bar expense-bar" style="height:${eH}px;" title="${fmt(w.exp)}"></div>
+      </div>
+      <div class="chart-label">${w.label}</div>`;
+    chart.appendChild(col);
+  });
+}
+
+function renderRecent(records){
+  const el=document.getElementById('recentList');
+  if(!records.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Hakuna rekodi bado.<br>Bonyeza ➕ kuongeza.</div></div>';return;}
+  el.innerHTML=records.map(r=>recordHTML(r,false)).join('');
+}
+
+// ── RECORDS ──
+let currentFilter='yote';
+function filterRecords(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRecords(f);
+}
+function renderRecords(filter){
+  currentFilter=filter;
+  let all=getData().slice().reverse();
+  if(filter!=='yote') all=all.filter(r=>r.type===filter);
+  const el=document.getElementById('recordsList');
+  if(!all.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Hakuna rekodi.</div></div>';return;}
+  el.innerHTML=all.map(r=>recordHTML(r,true)).join('');
+}
+
+const typeConfig={
+  mapato:{icon:'💰',label:'Mapato',bg:'var(--green-light)',color:'var(--green)',sign:'+'},
+  fuel:{icon:'⛽',label:'Fuel',bg:'var(--orange-light)',color:'var(--orange)',sign:'-'},
+  service:{icon:'🔧',label:'Matengenezo',bg:'var(--blue-light)',color:'var(--blue)',sign:'-'},
+  matumizi:{icon:'💸',label:'Matumizi',bg:'var(--red-light)',color:'var(--red)',sign:'-'},
+};
+function recordHTML(r,showDel){
+  const c=typeConfig[r.type]||typeConfig.matumizi;
+  const isIncome=r.type==='mapato';
+  const del=showDel?`<button class="del-btn" onclick="deleteRecord('${r.id}')">✕</button>`:'';
+  const desc=r.desc||r.subtype||r.station||r.garage||'—';
+  return `<div class="record-item">
+    <div class="record-icon-wrap" style="background:${c.bg}">${c.icon}</div>
+    <div class="record-info">
+      <div class="record-cat">${c.label}</div>
+      <div class="record-desc">${desc}</div>
+      <div class="record-date">${swDate(r.date)}</div>
+    </div>
+    <div class="record-amount ${isIncome?'amount-income':'amount-expense'}">${c.sign}${Number(r.amount).toLocaleString()}</div>
+    ${del}
+  </div>`;
+}
+
+function deleteRecord(id){
+  if(!confirm('Futa rekodi hii?')) return;
+  const d=getData().filter(r=>r.id!==id);
+  saveData(d);
+  renderRecords(currentFilter);
+  showToast('✓ Rekodi imefutwa');
+}
+
+// ── STATS ──
+function renderStats(){
+  const all=getData();
+  const income=all.filter(r=>r.type==='mapato').reduce((s,r)=>s+Number(r.amount),0);
+  const fuel=all.filter(r=>r.type==='fuel').reduce((s,r)=>s+Number(r.amount),0);
+  const service=all.filter(r=>r.type==='service').reduce((s,r)=>s+Number(r.amount),0);
+  const matumizi=all.filter(r=>r.type==='matumizi').reduce((s,r)=>s+Number(r.amount),0);
+  const totalExp=fuel+service+matumizi;
+  const profit=income-totalExp;
+  const profitPct=income?Math.round((profit/income)*100):0;
+
+  document.getElementById('statsContent').innerHTML=`
+    <div class="stat-row"><div class="stat-left">📅 Jumla ya Rekodi</div><div class="stat-right">${all.length}</div></div>
+    <div class="stat-row"><div class="stat-left">💰 Mapato Yote</div><div class="stat-right" style="color:var(--green)">${fmt(income)}</div></div>
+    <div class="stat-row"><div class="stat-left">💸 Matumizi Yote</div><div class="stat-right" style="color:var(--red)">${fmt(totalExp)}</div></div>
+    <div class="stat-row"><div class="stat-left">📈 Faida Halisi</div><div class="stat-right" style="color:${profit>=0?'var(--green)':'var(--red)'}">${fmt(profit)}</div></div>
+    <div class="profit-bar-wrap">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:0.7rem;color:var(--text2)">Asilimia ya Faida</span>
+        <span style="font-size:0.7rem;font-weight:700;color:var(--gold)">${profitPct}%</span>
+      </div>
+      <div class="profit-bar-bg"><div class="profit-bar-fill" style="width:${Math.max(0,Math.min(100,profitPct))}%;background:${profit>=0?'var(--green)':'var(--red)'}"></div></div>
+    </div>
+  `;
+
+  // Expense breakdown
+  const breakdown=[
+    {label:'⛽ Fuel',val:fuel,color:'var(--orange)'},
+    {label:'🔧 Service/Gereji',val:service,color:'var(--blue)'},
+    {label:'💸 Matumizi Mengine',val:matumizi,color:'var(--red)'},
+  ];
+  const maxB=Math.max(...breakdown.map(b=>b.val),1);
+  document.getElementById('expenseBreakdown').innerHTML=breakdown.map(b=>`
+    <div class="stat-row">
+      <div class="stat-left">${b.label}</div>
+      <div class="stat-right" style="color:${b.color}">${fmt(b.val)}</div>
+    </div>
+    <div class="profit-bar-bg" style="margin-bottom:10px;"><div class="profit-bar-fill" style="width:${Math.round((b.val/maxB)*100)}%;background:${b.color}"></div></div>
+  `).join('');
+
+  // Top records
+  const topInc=all.filter(r=>r.type==='mapato').sort((a,b)=>b.amount-a.amount).slice(0,3);
+  const topExp=all.filter(r=>r.type!=='mapato').sort((a,b)=>b.amount-a.amount).slice(0,3);
+  let html='<div style="font-size:0.72rem;font-weight:700;color:var(--green);margin-bottom:6px;">🏆 Mapato Makubwa</div>';
+  if(topInc.length) html+=topInc.map(r=>`<div class="stat-row"><div class="stat-left">${r.desc||'Safari'}<br><span style="font-size:0.62rem;color:var(--text2)">${swDate(r.date)}</span></div><div class="stat-right" style="color:var(--green)">${fmt(r.amount)}</div></div>`).join('');
+  else html+='<div style="color:var(--text2);font-size:0.8rem;padding:8px 0;">Hakuna rekodi</div>';
+  html+='<div style="font-size:0.72rem;font-weight:700;color:var(--red);margin:12px 0 6px;">⚠️ Matumizi Makubwa</div>';
+  if(topExp.length) html+=topExp.map(r=>`<div class="stat-row"><div class="stat-left">${r.subtype||r.desc||'Matumizi'}<br><span style="font-size:0.62rem;color:var(--text2)">${swDate(r.date)}</span></div><div class="stat-right" style="color:var(--red)">${fmt(r.amount)}</div></div>`).join('');
+  else html+='<div style="color:var(--text2);font-size:0.8rem;padding:8px 0;">Hakuna rekodi</div>';
+  document.getElementById('topRecords').innerHTML=html;
+}
+
+// ── MODALS ──
+function openModal(type){
+  const m=document.getElementById('modal-'+type);
+  m.classList.add('open');
+  // Set today's date
+  const dateFields={mapato:'m-date',fuel:'f-date',service:'s-date',matumizi:'e-date'};
+  const df=document.getElementById(dateFields[type]);
+  if(df&&!df.value) df.value=today();
+}
+function closeModal(type){
+  document.getElementById('modal-'+type).classList.remove('open');
+}
+// Close on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m) m.classList.remove('open');});
+});
+
+// Auto-calculate fuel total
+document.getElementById('f-liters').addEventListener('input',calcFuel);
+document.getElementById('f-price').addEventListener('input',calcFuel);
+function calcFuel(){
+  const l=parseFloat(document.getElementById('f-liters').value)||0;
+  const p=parseFloat(document.getElementById('f-price').value)||0;
+  if(l&&p) document.getElementById('f-amount').value=Math.round(l*p);
+}
+
+// ── SAVE RECORD ──
+function saveRecord(type){
+  let record={id:Date.now().toString(),type,createdAt:new Date().toISOString()};
+  let amount=0,valid=true;
+
+  if(type==='mapato'){
+    amount=parseFloat(document.getElementById('m-amount').value);
+    if(!amount||amount<=0){alert('Weka kiasi sahihi!');return;}
+    record.date=document.getElementById('m-date').value||today();
+    record.amount=amount;
+    record.desc=document.getElementById('m-desc').value||'Mapato ya safari';
+    record.payMethod=document.getElementById('m-pay').value;
+  }
+  else if(type==='fuel'){
+    amount=parseFloat(document.getElementById('f-amount').value)||
+           (parseFloat(document.getElementById('f-liters').value||0)*parseFloat(document.getElementById('f-price').value||0));
+    if(!amount||amount<=0){alert('Weka kiasi sahihi!');return;}
+    record.date=document.getElementById('f-date').value||today();
+    record.amount=amount;
+    record.liters=document.getElementById('f-liters').value;
+    record.pricePerLiter=document.getElementById('f-price').value;
+    record.station=document.getElementById('f-station').value||'Kituo cha mafuta';
+    record.desc=`Lita ${record.liters||'?'} — ${record.station}`;
+  }
+  else if(type==='service'){
+    amount=parseFloat(document.getElementById('s-amount').value);
+    if(!amount||amount<=0){alert('Weka kiasi sahihi!');return;}
+    record.date=document.getElementById('s-date').value||today();
+    record.amount=amount;
+    record.subtype=document.getElementById('s-type').value;
+    record.garage=document.getElementById('s-garage').value||'Fundi';
+    record.notes=document.getElementById('s-notes').value;
+    record.desc=`${record.subtype} — ${record.garage}`;
+  }
+  else if(type==='matumizi'){
+    amount=parseFloat(document.getElementById('e-amount').value);
+    if(!amount||amount<=0){alert('Weka kiasi sahihi!');return;}
+    record.date=document.getElementById('e-date').value||today();
+    record.amount=amount;
+    record.subtype=document.getElementById('e-type').value;
+    record.desc=document.getElementById('e-desc').value||record.subtype;
+  }
+
+  const data=getData();
+  data.push(record);
+  saveData(data);
+  closeModal(type);
+  clearForm(type);
+  showToast('✓ Rekodi imehifadhiwa!');
+  renderDashboard();
+}
+
+function clearForm(type){
+  const forms={
+    mapato:['m-amount','m-desc'],
+    fuel:['f-liters','f-price','f-amount','f-station'],
+    service:['s-amount','s-garage','s-notes'],
+    matumizi:['e-amount','e-desc'],
+  };
+  (forms[type]||[]).forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+// ── CLEAR ALL ──
+function clearAllData(){
+  if(confirm('Je, una uhakika? Rekodi ZOTE zitafutwa kabisa!')){
+    localStorage.removeItem('bajaji_records');
+    renderDashboard();
+    renderStats();
+    showToast('✓ Rekodi zote zimefutwa');
+  }
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+renderDashboard();
+</script>
+</body>
+</html>
